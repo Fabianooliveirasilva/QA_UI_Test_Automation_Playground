@@ -62,6 +62,9 @@ npm run metrics
 
 ## Test results
 
+**Live report:** the HTML report of the latest CI run (Chromium) is published at [https://fabianooliveirasilva.github.io/QA_UI_Test_Automation_Playground/](https://fabianooliveirasilva.github.io/QA_UI_Test_Automation_Playground/), with screenshots and traces of every failure.
+
+
 | Browser | Planned | Executed | Passed | Failed | Skipped | Pass rate (of executed) |
 |---|---|---|---|---|---|---|
 | Chromium | 87 | 87 | 81 | 6 | 0 | 93.1% |

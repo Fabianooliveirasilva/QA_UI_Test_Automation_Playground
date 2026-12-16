@@ -61,6 +61,9 @@ npm run metrics
 
 ## Resultados
 
+**Relatório ao vivo:** o relatório HTML da última execução do CI (Chromium) é publicado em [https://fabianooliveirasilva.github.io/QA_UI_Test_Automation_Playground/](https://fabianooliveirasilva.github.io/QA_UI_Test_Automation_Playground/), com capturas e traces de cada falha.
+
+
 | Navegador | Planejados | Executados | Aprovados | Reprovados | Pulados | Taxa de aprovação (dos executados) |
 |---|---|---|---|---|---|---|
 | Chromium | 87 | 87 | 81 | 6 | 0 | 93,1% |
