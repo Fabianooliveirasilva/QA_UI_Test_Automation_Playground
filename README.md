@@ -1,5 +1,7 @@
 # UI Testing Playground — QA Automation
 
+**English** · [Português](README.pt-BR.md) · [Español](README.es.md)
+
 [![Playwright tests](https://github.com/Fabianooliveirasilva/QA_UI_Test_Automation_Playground/actions/workflows/playwright.yml/badge.svg)](https://github.com/Fabianooliveirasilva/QA_UI_Test_Automation_Playground/actions/workflows/playwright.yml)
 
 End-to-end tests for [UI Testing Playground](http://uitestingplayground.com/), a public site of UI automation challenges, built with Playwright and TypeScript.
@@ -25,8 +27,10 @@ tests/core/       17 classic challenges, one spec each
 tests/extended/   12 further challenges, plus secure-context control tests
 tests/smoke/      navigation
 utils/            test-case metadata, status-checked navigation, hit-test helper, report generator
+utils/i18n/       test-case translations (pt-BR, es)
 .github/          CI workflow (Chromium on every push)
-docs/             test plan, test cases, bug reports, execution report, evidence
+docs/             test plan, test cases, bug reports, execution report, project report, evidence
+docs/pt-BR/       Portuguese versions · docs/es/ Spanish versions
 ```
 No Page Object Model: most pages have one to three controls, so it would add indirection without reuse.
 
@@ -76,6 +80,9 @@ Five defects confirmed — [docs/bug-reports.md](docs/bug-reports.md):
 | BUG-004 | Upload accepts files over the stated limit | Medium |
 | BUG-001 | User name rendered as HTML | Low |
 | BUG-002 | Field without accessible name | Low |
+
+## Project report
+The full story of the project, from planning to review, with the reason for each decision: [docs/project-report.md](docs/project-report.md).
 
 ## Evidence
 Screenshots are in [docs/evidence/](docs/evidence/). Failed tests also keep video and trace under `test-results/` (not versioned).

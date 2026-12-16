@@ -1,5 +1,7 @@
 # Bug reports
 
+**English** · [Português](pt-BR/bug-reports.md) · [Español](es/bug-reports.md)
+
 Target: http://uitestingplayground.com/ (a public automation-practice site). Intentional challenge behaviour is **not** reported here.
 
 **Environment:** Ubuntu 22.04 · Playwright 1.66.0 · Chromium, Firefox and WebKit (headless).
