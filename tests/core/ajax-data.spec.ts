@@ -1,12 +1,13 @@
 import { test, expect } from '@playwright/test';
 import { tc, snap } from '../../utils/case';
+import { open } from '../../utils/navigation';
 
 const LABEL = 'Data loaded with AJAX get request.';
 const WAIT = { timeout: 25_000 }; // the endpoint answers after about 15 s
 
 test.describe(() => {
   test.slow();
-  test.beforeEach(async ({ page }) => { await page.goto('/ajax'); });
+  test.beforeEach(async ({ page }) => { await open(page, '/ajax'); });
 
   test('TC-AJAX-001 — label appears after the AJAX response and can be clicked', tc({
     priority: 'P0', objective: 'Synchronise with an asynchronous request',

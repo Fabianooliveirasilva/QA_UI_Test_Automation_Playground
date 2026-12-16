@@ -1,7 +1,8 @@
 import { test, expect } from '@playwright/test';
 import { tc, snap } from '../../utils/case';
+import { open } from '../../utils/navigation';
 
-test.beforeEach(async ({ page }) => { await page.goto('/click'); });
+test.beforeEach(async ({ page }) => { await open(page, '/click'); });
 
 test('TC-CLK-001 — a physical mouse click turns the button green', tc({
   priority: 'P0', objective: 'Click a button that needs real pointer coordinates',

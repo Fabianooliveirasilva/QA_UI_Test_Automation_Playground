@@ -1,7 +1,8 @@
 import { test, expect } from '@playwright/test';
 import { tc, snap } from '../../utils/case';
+import { open } from '../../utils/navigation';
 
-test.beforeEach(async ({ page }) => { await page.goto('/shadowdom'); });
+test.beforeEach(async ({ page }) => { await open(page, '/shadowdom'); });
 
 test('TC-SHD-001 — generated GUID is shown', tc({
   priority: 'P0', objective: 'Interact inside a shadow root', steps: 'Click generate', expected: 'Input holds a GUID',

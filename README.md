@@ -1,5 +1,7 @@
 # UI Testing Playground — QA Automation
 
+[![Playwright tests](https://github.com/Fabianooliveirasilva/QA_UI_Test_Automation_Playground/actions/workflows/playwright.yml/badge.svg)](https://github.com/Fabianooliveirasilva/QA_UI_Test_Automation_Playground/actions/workflows/playwright.yml)
+
 End-to-end tests for [UI Testing Playground](http://uitestingplayground.com/), a public site of UI automation challenges, built with Playwright and TypeScript.
 
 ## Objectives
@@ -8,23 +10,28 @@ End-to-end tests for [UI Testing Playground](http://uitestingplayground.com/), a
 - Produce reproducible results and evidence.
 
 ## Tech stack
-Playwright Test 1.66 · TypeScript · Node.js 26 · Chromium, Firefox, WebKit
+Playwright Test 1.66 · TypeScript · Node.js (22.18+) · Chromium, Firefox, WebKit · GitHub Actions
 
 ## Testing strategy
-Functional, UI-state, dynamic-behaviour, synchronisation and input-validation checks, plus one basic accessibility assertion and a navigation smoke test. See the [test plan](docs/test-plan.md).
+Functional, UI-state, dynamic-behaviour, synchronisation, state-transition and input-validation checks, keyboard-only operation, one accessible-name check and a navigation smoke test.
+
+- **Known defects are expected failures.** Each test that exposes a defect is annotated `fail`: it is reported as failed in the metrics, but does not turn the run red. If the defect is fixed, the run fails with an *unexpected pass* so the test can be updated.
+- **No retries.** Instability is reported, not hidden.
+- **Every failure is classified** as defect, automation limitation or environment instability. Each navigation checks the HTTP status, so a server error is never mistaken for a locator problem. See the [test plan](docs/test-plan.md).
 
 ## Project architecture
 ```text
 tests/core/       17 classic challenges, one spec each
 tests/extended/   12 further challenges, plus secure-context control tests
 tests/smoke/      navigation
-utils/            test-case metadata, hit-test helper, report generator
+utils/            test-case metadata, status-checked navigation, hit-test helper, report generator
+.github/          CI workflow (Chromium on every push)
 docs/             test plan, test cases, bug reports, execution report, evidence
 ```
 No Page Object Model: most pages have one to three controls, so it would add indirection without reuse.
 
 ## Test scenarios
-83 automated cases. Each carries its objective, data, steps and expected result in the spec; [docs/test-cases.md](docs/test-cases.md) is generated from them.
+87 automated cases. Each carries its objective, data, steps and expected result in the spec; [docs/test-cases.md](docs/test-cases.md) is generated from them.
 
 ## Execution instructions
 Requires Node.js 22.18 or newer.
@@ -38,11 +45,12 @@ npm run report        # open the HTML report of the last run
 npm run typecheck
 ```
 
-**A non-zero exit code is expected:** tests tagged `@known-bug` fail while the defects exist. To check only the rest: `npx playwright test --project=chromium --grep-invert @known-bug`.
+The run exits with code 0 while the known defects remain; their tests appear with a ✘ in the list output and as *expected failures* in the HTML report. Filter them with `--grep @known-bug` or `--grep-invert @known-bug`.
 
 To regenerate the Markdown reports and evidence:
 
 ```bash
+RESULTS_FILE=results/chromium-run1.json npm test   # optional repeats, compared for stability
 RESULTS_FILE=results/chromium.json npm test
 RESULTS_FILE=results/cross-browser.json npm run test:cross
 npm run metrics
@@ -52,11 +60,11 @@ npm run metrics
 
 | Browser | Planned | Executed | Passed | Failed | Skipped | Pass rate (of executed) |
 |---|---|---|---|---|---|---|
-| Chromium | 83 | 83 | 77 | 6 | 0 | 92.8% |
-| Firefox | 83 | 80 | 75 | 5 | 3 | 93.8% |
-| WebKit | 83 | 79 | 72 | 7 | 4 | 91.1% |
+| Chromium | 87 | 87 | 81 | 6 | 0 | 93.1% |
+| Firefox | 87 | 84 | 79 | 5 | 3 | 94.0% |
+| WebKit | 87 | 83 | 76 | 7 | 4 | 91.6% |
 
-The WebKit failures include 2 intermittent navigation cancellations, not product defects. Details: [execution report](docs/execution-report.md).
+All failures on Chromium and Firefox are the known defects below. WebKit adds 2 intermittent navigation cancellations (environment, not product). Three full Chromium runs produced an identical failing set. Details: [execution report](docs/execution-report.md).
 
 ## Bug reports
 Five defects confirmed — [docs/bug-reports.md](docs/bug-reports.md):
@@ -73,7 +81,7 @@ Five defects confirmed — [docs/bug-reports.md](docs/bug-reports.md):
 Screenshots are in [docs/evidence/](docs/evidence/). Failed tests also keep video and trace under `test-results/` (not versioned).
 
 ## Known limitations
-- The target is a live third-party site; results reflect one point in time.
+- The target is a live third-party site; results reflect one point in time. It occasionally answers HTTP 500, which the suite reports as an environment error.
 - Clipboard and secure-context control tests run on Chromium only.
 - Headless WebKit reports `screenX = 0`, so the *Click* challenge is skipped there.
 - Permission refusal for geolocation is simulated by stubbing the browser API.

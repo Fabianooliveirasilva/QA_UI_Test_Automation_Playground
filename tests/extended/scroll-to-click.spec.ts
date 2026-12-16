@@ -1,7 +1,8 @@
 import { test, expect } from '@playwright/test';
 import { tc, snap } from '../../utils/case';
+import { open } from '../../utils/navigation';
 
-test.beforeEach(async ({ page }) => { await page.goto('/scrolltoclick'); });
+test.beforeEach(async ({ page }) => { await open(page, '/scrolltoclick'); });
 
 for (const [id, n, what] of [
   ['TC-STC-001', 1, 'page scroll'],

@@ -1,7 +1,8 @@
 import { test, expect } from '@playwright/test';
 import { tc, snap } from '../../utils/case';
+import { open } from '../../utils/navigation';
 
-test.beforeEach(async ({ page }) => { await page.goto('/dynamicid'); });
+test.beforeEach(async ({ page }) => { await open(page, '/dynamicid'); });
 
 test('TC-DYN-001 — click the button without relying on its ID', tc({
   priority: 'P0', objective: 'Locate and click a button whose ID is generated',
@@ -19,6 +20,8 @@ test('TC-DYN-002 — ID changes between page loads', tc({
 }), async ({ page }) => {
   const button = page.getByRole('button', { name: 'Button with Dynamic ID' });
   const first = await button.getAttribute('id');
+  expect(first, 'button has an id').toBeTruthy();
   await page.reload();
+  await expect(button).toHaveAttribute('id', /\S/);
   await expect(button).not.toHaveAttribute('id', first!);
 });

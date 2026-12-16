@@ -22,7 +22,11 @@ export function tc(spec: CaseSpec): TestDetails {
     data: '—',
     ...fields,
   }).map(([type, description]) => ({ type, description }));
-  if (bug) annotation.push({ type: 'bug', description: bug });
+  if (bug) {
+    annotation.push({ type: 'bug', description: bug });
+    // Expected failure: the run stays green while the defect exists and turns red once it is fixed.
+    annotation.push({ type: 'fail', description: `Known defect ${bug}` });
+  }
   return { tag: bug ? [`@${priority}`, '@known-bug'] : [`@${priority}`], annotation };
 }
 

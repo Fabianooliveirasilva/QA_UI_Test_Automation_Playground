@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { tc, snap } from '../../utils/case';
+import { open } from '../../utils/navigation';
 
 /** Columns and rows are shuffled on every load, so resolve both by name. */
 async function expectChromeCpuToMatchLabel(page: Page): Promise<string> {
@@ -13,7 +14,7 @@ async function expectChromeCpuToMatchLabel(page: Page): Promise<string> {
   return value;
 }
 
-test.beforeEach(async ({ page }) => { await page.goto('/dynamictable'); });
+test.beforeEach(async ({ page }) => { await open(page, '/dynamictable'); });
 
 test('TC-DTB-001 — Chrome CPU cell matches the yellow label', tc({
   priority: 'P0', objective: 'Read a value from a table with changing layout',

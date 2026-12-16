@@ -1,11 +1,12 @@
 import { test, expect } from '@playwright/test';
 import { tc, snap } from '../../utils/case';
+import { open } from '../../utils/navigation';
 
 test('TC-DIS-001 — type as soon as the field is enabled', tc({
   priority: 'P0', objective: 'Wait for an element to become enabled',
   steps: 'Click the enable button; fill the field; Tab', expected: 'Status "Value changed to: hello"',
 }), async ({ page }, info) => {
-  await page.goto('/disabledinput');
+  await open(page, '/disabledinput');
   const field = page.getByPlaceholder('Change me...');
   await page.locator('#enableButton').click();
   await expect(field).toBeDisabled();

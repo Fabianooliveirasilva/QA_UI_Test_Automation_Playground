@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { tc, observe } from '../../utils/case';
+import { open } from '../../utils/navigation';
 
 /** Answers every native dialog with `reply` and returns the messages seen. */
 function answerDialogs(page: Page, reply: (type: string) => { accept: boolean; text?: string }): string[] {
@@ -12,7 +13,7 @@ function answerDialogs(page: Page, reply: (type: string) => { accept: boolean; t
   return messages;
 }
 
-test.beforeEach(async ({ page }) => { await page.goto('/alerts'); });
+test.beforeEach(async ({ page }) => { await open(page, '/alerts'); });
 
 test('TC-ALR-001 — alert is shown and closed', tc({
   priority: 'P0', objective: 'Handle a native alert', steps: 'Click Alert; accept', expected: 'Alert text starts "Today is a working day."',

@@ -1,7 +1,8 @@
 import { test, expect } from '@playwright/test';
 import { tc, snap } from '../../utils/case';
+import { open } from '../../utils/navigation';
 
-test.beforeEach(async ({ page }) => { await page.goto('/mouseover'); });
+test.beforeEach(async ({ page }) => { await open(page, '/mouseover'); });
 
 // The link node is replaced on hover, so the locator is re-resolved on every click.
 for (const [id, text, counter] of [

@@ -1,7 +1,8 @@
 import { test, expect } from '@playwright/test';
 import { tc, snap } from '../../utils/case';
+import { open } from '../../utils/navigation';
 
-test.beforeEach(async ({ page }) => { await page.goto('/classattr'); });
+test.beforeEach(async ({ page }) => { await open(page, '/classattr'); });
 
 test('TC-CLS-001 — click the primary button and accept the alert', tc({
   priority: 'P0', objective: 'Identify a button by one class among several',

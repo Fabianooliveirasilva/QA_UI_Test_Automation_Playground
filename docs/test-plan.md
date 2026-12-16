@@ -22,10 +22,12 @@ Out of scope: security testing, load testing, full accessibility audit, visual r
 - Locators: role, label, placeholder, text; then stable CSS/ID. Generated IDs are never used.
 - Waits are condition-based. Two fixed waits exist only to prove that nothing happens.
 - `retries: 0`, 4 workers, fresh context per test.
+- Tests exposing a known defect carry a `fail` annotation (expected failure) and the `@known-bug` tag.
+- CI (GitHub Actions) type-checks and runs the Chromium suite on every push and pull request.
 
 ## Entry and exit criteria
 - **Entry:** target reachable.
-- **Exit:** every case executed or skipped with a written reason; every failure classified as defect, intentional behaviour, automation limitation or environment instability; reports generated from run results.
+- **Exit:** no unexpected result; identical failing set across repeated Chromium runs; every case executed or skipped with a written reason; every failure classified as defect, intentional behaviour, automation limitation or environment instability; reports generated from run results.
 
 ## Failure classification
 A failing assertion against a page's own stated rule is logged as a defect only after it is reproduced and the cause is checked in the page's code or with a control test.

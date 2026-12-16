@@ -1,7 +1,8 @@
 import { test, expect } from '@playwright/test';
 import { tc, snap, observe } from '../../utils/case';
+import { open } from '../../utils/navigation';
 
-test.beforeEach(async ({ page }) => { await page.goto('/progressbar'); });
+test.beforeEach(async ({ page }) => { await open(page, '/progressbar'); });
 
 test('TC-PRG-001 — stop the progress bar at 75%', tc({
   priority: 'P0', objective: 'React to a value changing at random speed',

@@ -1,5 +1,6 @@
 import { test, expect, type Locator, type Page } from '@playwright/test';
 import { tc, snap } from '../../utils/case';
+import { open } from '../../utils/navigation';
 
 interface Kind {
   id: string;
@@ -21,7 +22,7 @@ for (const { id, value, act, status } of kinds) {
     priority: 'P1', objective: 'Rely on actionability checks instead of sleeps', data: 'all five properties unchecked, 3 s',
     steps: 'Choose type; uncheck all settings; Apply 3s; interact', expected: `Status "${status}"`,
   }), async ({ page }, info) => {
-    await page.goto('/autowait');
+    await open(page, '/autowait');
     await page.locator('#element-type').selectOption(value);
     for (const box of await page.getByRole('checkbox').all()) await box.uncheck();
     await page.getByRole('button', { name: 'Apply 3s' }).click();

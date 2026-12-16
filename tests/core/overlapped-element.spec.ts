@@ -1,8 +1,9 @@
 import { test, expect } from '@playwright/test';
 import { tc, snap } from '../../utils/case';
+import { open } from '../../utils/navigation';
 import { isCovered } from '../../utils/geometry';
 
-test.beforeEach(async ({ page }) => { await page.goto('/overlapped'); });
+test.beforeEach(async ({ page }) => { await open(page, '/overlapped'); });
 
 test('TC-OVL-001 — scroll the covered field into the open and type', tc({
   priority: 'P0', objective: 'Enter text in an overlapped input', data: 'QA Engineer',

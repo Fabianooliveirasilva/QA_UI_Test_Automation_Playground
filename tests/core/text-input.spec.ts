@@ -1,9 +1,10 @@
 import { test, expect } from '@playwright/test';
 import { tc, snap } from '../../utils/case';
+import { open } from '../../utils/navigation';
 
 const ORIGINAL = "Button That Should Change it's Name Based on Input Value";
 
-test.beforeEach(async ({ page }) => { await page.goto('/textinput'); });
+test.beforeEach(async ({ page }) => { await open(page, '/textinput'); });
 
 test('TC-TXT-001 — button takes the typed name', tc({
   priority: 'P0', objective: 'Text entry must fire the events the app listens to',

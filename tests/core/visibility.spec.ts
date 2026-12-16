@@ -1,10 +1,11 @@
 import { test, expect } from '@playwright/test';
 import { tc, snap } from '../../utils/case';
+import { open } from '../../utils/navigation';
 import { isCovered } from '../../utils/geometry';
 
 const NAMES = ['Hide', 'Removed', 'Zero Width', 'Overlapped', 'Opacity 0', 'Visibility Hidden', 'Display None', 'Offscreen'];
 
-test.beforeEach(async ({ page }) => { await page.goto('/visibility'); });
+test.beforeEach(async ({ page }) => { await open(page, '/visibility'); });
 
 test('TC-VIS-001 — all eight buttons start visible', tc({
   priority: 'P1', objective: 'Baseline before hiding', steps: 'Open the page', expected: 'Eight visible buttons',

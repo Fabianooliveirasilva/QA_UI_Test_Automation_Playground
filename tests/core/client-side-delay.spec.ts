@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { tc, snap } from '../../utils/case';
+import { open } from '../../utils/navigation';
 
 const LABEL = 'Data calculated on the client side.';
 
@@ -8,7 +9,7 @@ test('TC-CSD-001 — label appears after client-side processing', tc({
   steps: 'Click the trigger; wait for the label; click it', expected: `Label "${LABEL}"`,
 }), async ({ page }, info) => {
   test.slow();
-  await page.goto('/clientdelay');
+  await open(page, '/clientdelay');
   await page.getByRole('button', { name: 'Button Triggering Client Side Logic' }).click();
   await expect(page.locator('#spinner')).toBeVisible();
   const label = page.getByText(LABEL);

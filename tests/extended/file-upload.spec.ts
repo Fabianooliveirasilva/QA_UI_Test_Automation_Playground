@@ -1,34 +1,36 @@
-import { test, expect, type FrameLocator } from '@playwright/test';
+import { test, expect, type FrameLocator, type Page } from '@playwright/test';
 import { tc, snap } from '../../utils/case';
+import { open } from '../../utils/navigation';
 
 interface Upload { name: string; mimeType: string; bytes: number }
 
-/** Drops an in-memory file on the upload area, as a real drag-and-drop would. */
-async function drop(frame: FrameLocator, file: Upload): Promise<void> {
-  await frame.locator('.upload-box').evaluate((box, { name, mimeType, bytes }) => {
+const uploader = (page: Page): FrameLocator => page.frameLocator('iframe[src="/static/upload.html"]');
+
+/** Drops in-memory files on the upload area, as a real drag-and-drop would. */
+async function drop(frame: FrameLocator, ...files: Upload[]): Promise<void> {
+  await frame.locator('.upload-box').evaluate((box, list) => {
     const data = new DataTransfer();
-    data.items.add(new File([new Uint8Array(bytes)], name, { type: mimeType }));
+    for (const { name, mimeType, bytes } of list) data.items.add(new File([new Uint8Array(bytes)], name, { type: mimeType }));
     for (const type of ['dragenter', 'dragover', 'drop']) {
       box.dispatchEvent(new DragEvent(type, { dataTransfer: data, bubbles: true, cancelable: true }));
     }
-  }, file);
+  }, files);
 }
 
-const txt: Upload = { name: 'sample.txt', mimeType: 'text/plain', bytes: 5 };
-let frame: FrameLocator;
+const txt = (name = 'sample.txt'): Upload => ({ name, mimeType: 'text/plain', bytes: 5 });
 
 test.beforeEach(async ({ page }) => {
-  await page.goto('/upload');
-  frame = page.frameLocator('iframe[src="/static/upload.html"]');
-  await expect(frame.getByText('Drag and drop your files here')).toBeVisible();
+  await open(page, '/upload');
+  await expect(uploader(page).getByText('Drag and drop your files here')).toBeVisible();
 });
 
 test('TC-UPL-001 — attach a file with Browse files', tc({
   priority: 'P0', objective: 'Upload via file chooser', data: 'sample.txt', steps: 'Click Browse files; choose the file', expected: 'File listed; "1 file(s) selected"',
 }), async ({ page }, info) => {
+  const frame = uploader(page);
   const chooser = page.waitForEvent('filechooser');
   await frame.getByText('Browse files').click();
-  await (await chooser).setFiles({ name: txt.name, mimeType: txt.mimeType, buffer: Buffer.from('hello') });
+  await (await chooser).setFiles({ name: 'sample.txt', mimeType: 'text/plain', buffer: Buffer.from('hello') });
   await expect(frame.getByText('sample.txt')).toBeVisible();
   await expect(frame.getByText('1 file(s) selected')).toBeVisible();
   await snap(page, info);
@@ -37,7 +39,8 @@ test('TC-UPL-001 — attach a file with Browse files', tc({
 test('TC-UPL-002 — attach a file by drag and drop', tc({
   priority: 'P0', objective: 'Upload via drop', data: 'sample.txt', steps: 'Drop the file on the upload area', expected: 'File listed; "1 file(s) selected"',
 }), async ({ page }, info) => {
-  await drop(frame, txt);
+  const frame = uploader(page);
+  await drop(frame, txt());
   await expect(frame.getByText('sample.txt')).toBeVisible();
   await expect(frame.getByText('1 file(s) selected')).toBeVisible();
   await snap(page, info);
@@ -45,24 +48,43 @@ test('TC-UPL-002 — attach a file by drag and drop', tc({
 
 test('TC-UPL-003 — remove an attached file', tc({
   priority: 'P1', objective: 'Undo a selection', data: 'sample.txt', steps: 'Attach; click the remove icon', expected: 'File no longer listed',
-}), async () => {
-  await drop(frame, txt);
+}), async ({ page }) => {
+  const frame = uploader(page);
+  await drop(frame, txt());
   await frame.locator('.file-actions svg').click();
   await expect(frame.getByText('sample.txt')).toHaveCount(0);
 });
 
-for (const [id, title, file, bug] of [
-  ['TC-UPL-004', 'unsupported type', { name: 'tool.exe', mimeType: 'application/x-msdownload', bytes: 10 }, 'BUG-003'],
-  ['TC-UPL-005', 'file above 15MB', { name: 'big.pdf', mimeType: 'application/pdf', bytes: 16 * 1024 * 1024 }, 'BUG-004'],
-] as const) {
-  test(`${id} — drag and drop rejects an ${title === 'unsupported type' ? title : 'oversized file'}`, tc({
-    priority: 'P2', objective: `Enforce the on-screen rule for ${title}`, data: `${file.name}, ${file.bytes} bytes`, bug,
-    steps: 'Drop the file on the upload area', expected: 'File is not added (page states: PDF, DOCX, PPTX, TXT, XLSX; 15MB)',
+test('TC-UPL-006 — attach several files at once', tc({
+  priority: 'P1', objective: 'The chooser allows multiple files', data: 'a.txt, b.pdf',
+  steps: 'Browse files; choose two files', expected: 'Both listed; "2 file(s) selected"',
+}), async ({ page }) => {
+  const frame = uploader(page);
+  const chooser = page.waitForEvent('filechooser');
+  await frame.getByText('Browse files').click();
+  const fileChooser = await chooser;
+  expect(fileChooser.isMultiple()).toBe(true);
+  await fileChooser.setFiles([
+    { name: 'a.txt', mimeType: 'text/plain', buffer: Buffer.from('a') },
+    { name: 'b.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4') },
+  ]);
+  await expect(frame.locator('.file-item')).toHaveText(['a.txt', 'b.pdf']);
+  await expect(frame.getByText('2 file(s) selected')).toBeVisible();
+});
+
+for (const { id, rule, file, bug } of [
+  { id: 'TC-UPL-004', rule: 'an unsupported file type', file: { name: 'tool.exe', mimeType: 'application/x-msdownload', bytes: 10 }, bug: 'BUG-003' },
+  { id: 'TC-UPL-005', rule: 'a file above 15MB', file: { name: 'big.pdf', mimeType: 'application/pdf', bytes: 16 * 1024 * 1024 }, bug: 'BUG-004' },
+]) {
+  test(`${id} — drag and drop rejects ${rule}`, tc({
+    priority: 'P2', objective: `Enforce the on-screen rule for ${rule}`, data: `${file.name}, ${file.bytes} bytes`, bug,
+    steps: 'Drop the invalid file, then a valid control file', expected: 'Only the control file is listed (page states: PDF, DOCX, PPTX, TXT, XLSX; 15MB)',
+    notes: 'The control file dropped afterwards proves the first drop was already processed, so no fixed wait is needed.',
   }), async ({ page }, info) => {
-    await drop(frame, txt); // control: proves the drop handler is live
-    await expect(frame.getByText(txt.name)).toBeVisible();
+    const frame = uploader(page);
     await drop(frame, file);
-    await page.waitForTimeout(1000); // asserting absence: give the app time to react
+    await drop(frame, txt('control.txt'));
+    await expect(frame.getByText('control.txt')).toBeVisible();
     await snap(page, info);
     await expect(frame.getByText(file.name)).toHaveCount(0);
   });

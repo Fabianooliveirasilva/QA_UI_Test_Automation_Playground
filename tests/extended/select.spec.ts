@@ -1,7 +1,8 @@
 import { test, expect } from '@playwright/test';
 import { tc, snap } from '../../utils/case';
+import { open } from '../../utils/navigation';
 
-test.beforeEach(async ({ page }) => { await page.goto('/select'); });
+test.beforeEach(async ({ page }) => { await open(page, '/select'); });
 
 test('TC-SEL-001 — select by visible text', tc({
   priority: 'P0', objective: 'Single select by label', data: 'Python', steps: 'Select', expected: '"Selected: Python (value: py)"',
@@ -36,12 +37,16 @@ test('TC-SEL-004 — select by pattern', tc({
 });
 
 test('TC-SEL-005 — add and remove multi-select values', tc({
-  priority: 'P1', objective: 'Multi-select', data: 'Red, Blue; pre-selected fruits', steps: 'Select two colours; change the fruit selection', expected: 'Status labels list the selection',
+  priority: 'P1', objective: 'Multi-select', data: 'Red, Blue; pre-selected fruits', steps: 'Select two colours; change the fruit selection; clear the colours', expected: 'Status labels and overall status follow every change'
 }), async ({ page }, info) => {
   await page.getByLabel('Colors').selectOption(['red', 'blue']);
   await expect(page.locator('#statusColors')).toHaveText('Selected: Red, Blue');
   await expect(page.locator('#statusFruits')).toHaveText('Selected: Apple, Cherry, Grape');
   await page.getByLabel('Fruits').selectOption(['apple', 'fig']);
   await expect(page.locator('#statusFruits')).toHaveText('Selected: Apple, Fig');
+  await expect(page.locator('#opstatus')).toContainText('selectColors: Red, Blue');
   await snap(page, info);
+  await page.getByLabel('Colors').selectOption([]);
+  await expect(page.locator('#statusColors')).toHaveText('Selected: none');
+  await expect(page.locator('#opstatus')).not.toContainText('selectColors');
 });

@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { tc, snap } from '../../utils/case';
+import { open } from '../../utils/navigation';
 
 const PRE = 'Logged-out Sample App page.';
 const status = (page: Page) => page.locator('#loginstatus');
@@ -12,7 +13,7 @@ async function login(page: Page, user: string, password: string): Promise<void> 
   await page.getByRole('button', { name: 'Log In' }).click();
 }
 
-test.beforeEach(async ({ page }) => { await page.goto('/sampleapp'); });
+test.beforeEach(async ({ page }) => { await open(page, '/sampleapp'); });
 
 test('TC-APP-001 — valid login', tc({
   priority: 'P0', preconditions: PRE, objective: 'Login with valid credentials', data: 'user "qa.engineer", password "pwd"',
@@ -78,6 +79,37 @@ test('TC-APP-009 — input IDs are dynamic', tc({
   steps: 'Read the ID; reload; compare', expected: 'IDs differ',
 }), async ({ page }) => {
   const first = await userField(page).getAttribute('id');
+  expect(first, 'field has an id').toBeTruthy();
   await page.reload();
+  await expect(userField(page)).toHaveAttribute('id', /\S/);
   await expect(userField(page)).not.toHaveAttribute('id', first!);
+});
+
+test('TC-APP-010 — state transitions: invalid, valid, logout, valid again', tc({
+  priority: 'P1', preconditions: PRE, objective: 'Session state is consistent across a full cycle', data: 'qa / wrong, then qa / pwd twice',
+  steps: 'Fail a login; log in; log out; log in again', expected: 'Each step shows the matching status and button label',
+}), async ({ page }) => {
+  await login(page, 'qa', 'wrong');
+  await expect(status(page)).toHaveText('Invalid username/password');
+  await login(page, 'qa', 'pwd');
+  await expect(status(page)).toHaveText('Welcome, qa!');
+  await page.getByRole('button', { name: 'Log Out' }).click();
+  await expect(status(page)).toHaveText('User logged out.');
+  await login(page, 'qa2', 'pwd');
+  await expect(status(page)).toHaveText('Welcome, qa2!');
+});
+
+test('TC-APP-011 — login with the keyboard only', tc({
+  priority: 'P2', preconditions: PRE, objective: 'Keyboard operability (WCAG 2.1.1)', data: 'qa / pwd',
+  steps: 'Focus user name; type; Tab; type; Tab; Enter', expected: 'Focus order is name, password, button; login succeeds',
+}), async ({ page }) => {
+  await userField(page).focus();
+  await page.keyboard.type('qa');
+  await page.keyboard.press('Tab');
+  await expect(passField(page)).toBeFocused();
+  await page.keyboard.type('pwd');
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', { name: 'Log In' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(status(page)).toHaveText('Welcome, qa!');
 });

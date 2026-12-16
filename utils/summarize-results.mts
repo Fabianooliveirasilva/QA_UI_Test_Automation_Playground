@@ -1,5 +1,5 @@
 // Builds docs/test-cases.md, docs/execution-report.md and docs/evidence/ from Playwright JSON results.
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 
 interface Annotation { type: string; description?: string }
 interface Attachment { name: string; contentType: string; body?: string }
@@ -89,6 +89,15 @@ const row = (label: string, list: Case[]) => {
   return `| ${label} | ${s.planned} | ${s.executed} | ${s.passed} | ${s.failed} | ${s.skipped} | ${s.notRun} | ${s.rate} |`;
 };
 const projects = [['Chromium', chromium], ['Firefox', others.filter((c) => c.project === 'firefox')], ['WebKit', others.filter((c) => c.project === 'webkit')]] as const;
+// Stability: earlier full Chromium runs (results/chromium-run*.json) must fail exactly the same cases.
+const signature = (list: Case[]) => list.filter((c) => c.status !== 'Passed').map((c) => `${c.id}:${c.status}`).sort().join(', ');
+const repeats = readdirSync('results').filter((f) => /^chromium-run\d+\.json$/.test(f)).sort();
+const stability = repeats.map((f) => {
+  const list = cases(load(`results/${f}`));
+  const same = list.length === chromium.length && signature(list) === signature(chromium);
+  return `| ${f} | ${count(list).passed} | ${count(list).failed} | ${same ? 'Identical' : '**Different**'} |`;
+});
+
 const bugs = [...new Set(chromium.filter((c) => c.status === 'Failed').map((c) => note(c, 'bug')).filter(Boolean))].sort();
 
 const report = [
@@ -110,17 +119,25 @@ const report = [
   '|---|---|---|---|---|---|',
   ...projects.flatMap(([label, list]) => list.filter((c) => c.status !== 'Passed').map((c) => {
     const navCancelled = /page\.goto: Operation was cancelled/.test(c.test.results.at(-1)?.error?.message ?? '');
+    const serverError = /Target server answered HTTP 5\d\d/.test(c.test.results.at(-1)?.error?.message ?? '');
     const cls = c.status === 'Skipped' ? 'Browser / automation limitation'
+      : serverError ? 'Environment instability (target server error)'
       : navCancelled && label === 'WebKit' ? 'Environment instability'
       : note(c, 'bug') ? `Defect ${note(c, 'bug')}` : '**Unclassified**';
     return `| ${label} | ${c.id} | ${c.priority} | ${c.status} | ${cls} | ${actual(c).replace(/\|/g, '\\|')} |`;
   })), '',
-  '## Observations from development runs', '',
-  '- Chromium was run twice in full before this final run with the same pass/fail set (77 passed, the 6 known-defect cases failed).',
+  '## Stability (repeated full Chromium runs)', '',
+  ...(stability.length
+    ? ['| Run | Passed | Failed | Failing set vs. final run |', '|---|---|---|---|', ...stability]
+    : ['No repeated runs found in `results/`.']), '',
+  '## Observations', '',
+  '- Known-defect cases are marked as expected failures (`fail` annotation): they count as **Failed** here, but do not make the run exit with an error. If a defect is fixed, its test is reported as an unexpected pass.',
   '- WebKit intermittently cancels `page.goto` ("Operation was cancelled"). Reproduced outside the suite: 2 of 160 navigations with 4 parallel browsers, 0 of 60 sequentially. Root cause not determined; Playwright reports using a fallback WebKit build because Ubuntu 22.04 is not officially supported. These cases are counted as failed, not retried.',
+  '- The target server occasionally answers HTTP 500 for a normal page (seen once in about 700 page loads during development). Navigation checks the status, so this surfaces immediately as a server error instead of a locator timeout.',
   '- `TC-CLK-001` fails on headless WebKit because synthetic mouse events carry `screenX = 0`; it is skipped there, not counted as passed.', '',
 ].join('\n');
 writeFileSync('docs/execution-report.md', report);
 
 console.table(Object.fromEntries(projects.map(([label, list]) => [label, count(list)])));
+if (report.includes('**Different**')) { console.error('Repeated runs differ.'); process.exitCode = 1; }
 if (report.includes('**Unclassified**')) { console.error('Unclassified failures present.'); process.exitCode = 1; }

@@ -1,7 +1,8 @@
 import { test, expect } from '@playwright/test';
 import { tc, snap } from '../../utils/case';
+import { open } from '../../utils/navigation';
 
-test.beforeEach(async ({ page }) => { await page.goto('/clearinput'); });
+test.beforeEach(async ({ page }) => { await open(page, '/clearinput'); });
 
 test('TC-CLR-001 — clear() empties all nine fields', tc({
   priority: 'P0', objective: 'Clear different input types', steps: 'Clear every field', expected: '"All fields are cleared!"',

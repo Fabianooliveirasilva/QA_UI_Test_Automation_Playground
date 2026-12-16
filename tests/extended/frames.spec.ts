@@ -1,5 +1,6 @@
 import { test, expect, type FrameLocator, type Page } from '@playwright/test';
 import { tc, snap } from '../../utils/case';
+import { open } from '../../utils/navigation';
 
 const outer = (page: Page): FrameLocator => page.frameLocator('#frame-outer');
 
@@ -16,7 +17,7 @@ async function pressAll(frame: FrameLocator): Promise<void> {
   }
 }
 
-test.beforeEach(async ({ page }) => { await page.goto('/frames'); });
+test.beforeEach(async ({ page }) => { await open(page, '/frames'); });
 
 test('TC-FRM-001 — click all buttons in the outer frame', tc({
   priority: 'P0', objective: 'Work inside an iframe', steps: 'Click four buttons with four locator strategies', expected: 'Result text follows each click',

@@ -1,7 +1,9 @@
 import { test, expect } from '@playwright/test';
 import { tc, snap } from '../../utils/case';
+import { open } from '../../utils/navigation';
+import { isCovered } from '../../utils/geometry';
 
-test.beforeEach(async ({ page }) => { await page.goto('/hiddenlayers'); });
+test.beforeEach(async ({ page }) => { await open(page, '/hiddenlayers'); });
 
 test('TC-HID-001 — green button cannot be hit twice', tc({
   priority: 'P0', objective: 'A covering layer must block a second click on the green button',
@@ -10,7 +12,8 @@ test('TC-HID-001 — green button cannot be hit twice', tc({
   const green = page.locator('#greenButton');
   await green.click();
   await expect(page.locator('#blueButton')).toBeVisible();
-  await expect(green.click({ trial: true, timeout: 2000 })).rejects.toThrow(/intercepts pointer events/);
+  expect(await isCovered(green)).toBe(true);
+  await expect(page.getByText('User can not click green button')).toHaveCount(0);
   await snap(page, info);
 });
 

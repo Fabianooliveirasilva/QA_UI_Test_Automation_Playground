@@ -254,6 +254,34 @@
 - **Evidence:** Assertion result in the HTML report
 - **Notes:** —
 
+## TC-APP-010 — state transitions: invalid, valid, logout, valid again
+
+- **Priority:** P1
+- **Feature / spec:** `tests/core/sample-app.spec.ts`
+- **Objective:** Session state is consistent across a full cycle
+- **Preconditions:** Logged-out Sample App page.
+- **Test data:** qa / wrong, then qa / pwd twice
+- **Steps:** Fail a login; log in; log out; log in again
+- **Expected:** Each step shows the matching status and button label
+- **Actual:** As expected
+- **Status:** Passed
+- **Evidence:** Assertion result in the HTML report
+- **Notes:** —
+
+## TC-APP-011 — login with the keyboard only
+
+- **Priority:** P2
+- **Feature / spec:** `tests/core/sample-app.spec.ts`
+- **Objective:** Keyboard operability (WCAG 2.1.1)
+- **Preconditions:** Logged-out Sample App page.
+- **Test data:** qa / pwd
+- **Steps:** Focus user name; type; Tab; type; Tab; Enter
+- **Expected:** Focus order is name, password, button; login succeeds
+- **Actual:** As expected
+- **Status:** Passed
+- **Evidence:** Assertion result in the HTML report
+- **Notes:** —
+
 ## TC-AWT-001 — auto-wait on a temporarily non-actionable button
 
 - **Priority:** P1
@@ -482,11 +510,11 @@
 
 - **Priority:** P2
 - **Feature / spec:** `tests/extended/css-selectors.spec.ts`
-- **Objective:** Know what Playwright's visibility rules include
+- **Objective:** Filter with the :visible pseudo-class and know what Playwright's visibility rules include
 - **Preconditions:** Challenge page reachable; fresh browser context.
 - **Test data:** —
-- **Steps:** Count :visible buttons in the visibility section
-- **Expected:** display:none, visibility:hidden and zero-size are excluded; opacity:0 and offscreen are not
+- **Steps:** Filter the section buttons with :visible; check each one
+- **Expected:** 4 of 6 visible: display:none and visibility:hidden are excluded; opacity:0, offscreen and zero-size parent are not
 - **Actual:** As expected
 - **Status:** Passed
 - **Evidence:** Assertion result in the HTML report
@@ -669,7 +697,7 @@
 - **Test data:** —
 - **Steps:** Open Home; click the Load Delay link; click the button
 - **Expected:** Page loads and the button is clickable
-- **Actual:** As expected
+- **Actual:** Page usable after 5.5 s
 - **Status:** Passed
 - **Evidence:** [screenshot](evidence/TC-LOAD-001.png)
 - **Notes:** —
@@ -725,6 +753,20 @@
 - **Test data:** —
 - **Steps:** Request /doesnotexist
 - **Expected:** HTTP 404
+- **Actual:** As expected
+- **Status:** Passed
+- **Evidence:** Assertion result in the HTML report
+- **Notes:** —
+
+## TC-NAV-003 — Resources page is reachable from the navigation bar
+
+- **Priority:** P3
+- **Feature / spec:** `tests/smoke/navigation.spec.ts`
+- **Objective:** Secondary navigation
+- **Preconditions:** Challenge page reachable; fresh browser context.
+- **Test data:** —
+- **Steps:** Open Home; click Resources
+- **Expected:** Resources page with its heading
 - **Actual:** As expected
 - **Status:** Passed
 - **Evidence:** Assertion result in the HTML report
@@ -891,8 +933,8 @@
 - **Objective:** Multi-select
 - **Preconditions:** Challenge page reachable; fresh browser context.
 - **Test data:** Red, Blue; pre-selected fruits
-- **Steps:** Select two colours; change the fruit selection
-- **Expected:** Status labels list the selection
+- **Steps:** Select two colours; change the fruit selection; clear the colours
+- **Expected:** Status labels and overall status follow every change
 - **Actual:** As expected
 - **Status:** Passed
 - **Evidence:** [screenshot](evidence/TC-SEL-005.png)
@@ -1094,32 +1136,46 @@
 - **Evidence:** Assertion result in the HTML report
 - **Notes:** —
 
-## TC-UPL-004 — drag and drop rejects an unsupported type
+## TC-UPL-004 — drag and drop rejects an unsupported file type
 
 - **Priority:** P2
 - **Feature / spec:** `tests/extended/file-upload.spec.ts`
-- **Objective:** Enforce the on-screen rule for unsupported type
+- **Objective:** Enforce the on-screen rule for an unsupported file type
 - **Preconditions:** Challenge page reachable; fresh browser context.
 - **Test data:** tool.exe, 10 bytes
-- **Steps:** Drop the file on the upload area
-- **Expected:** File is not added (page states: PDF, DOCX, PPTX, TXT, XLSX; 15MB)
+- **Steps:** Drop the invalid file, then a valid control file
+- **Expected:** Only the control file is listed (page states: PDF, DOCX, PPTX, TXT, XLSX; 15MB)
 - **Actual:** Error: expect(locator).toHaveCount(expected) failed — received 1
 - **Status:** Failed (BUG-003)
 - **Evidence:** [screenshot](evidence/TC-UPL-004.png)
-- **Notes:** —
+- **Notes:** The control file dropped afterwards proves the first drop was already processed, so no fixed wait is needed.
 
-## TC-UPL-005 — drag and drop rejects an oversized file
+## TC-UPL-005 — drag and drop rejects a file above 15MB
 
 - **Priority:** P2
 - **Feature / spec:** `tests/extended/file-upload.spec.ts`
-- **Objective:** Enforce the on-screen rule for file above 15MB
+- **Objective:** Enforce the on-screen rule for a file above 15MB
 - **Preconditions:** Challenge page reachable; fresh browser context.
 - **Test data:** big.pdf, 16777216 bytes
-- **Steps:** Drop the file on the upload area
-- **Expected:** File is not added (page states: PDF, DOCX, PPTX, TXT, XLSX; 15MB)
+- **Steps:** Drop the invalid file, then a valid control file
+- **Expected:** Only the control file is listed (page states: PDF, DOCX, PPTX, TXT, XLSX; 15MB)
 - **Actual:** Error: expect(locator).toHaveCount(expected) failed — received 1
 - **Status:** Failed (BUG-004)
 - **Evidence:** [screenshot](evidence/TC-UPL-005.png)
+- **Notes:** The control file dropped afterwards proves the first drop was already processed, so no fixed wait is needed.
+
+## TC-UPL-006 — attach several files at once
+
+- **Priority:** P1
+- **Feature / spec:** `tests/extended/file-upload.spec.ts`
+- **Objective:** The chooser allows multiple files
+- **Preconditions:** Challenge page reachable; fresh browser context.
+- **Test data:** a.txt, b.pdf
+- **Steps:** Browse files; choose two files
+- **Expected:** Both listed; "2 file(s) selected"
+- **Actual:** As expected
+- **Status:** Passed
+- **Evidence:** Assertion result in the HTML report
 - **Notes:** —
 
 ## TC-VIS-001 — all eight buttons start visible
