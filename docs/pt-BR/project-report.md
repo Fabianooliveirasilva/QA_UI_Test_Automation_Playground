@@ -15,6 +15,8 @@ Este relatório registra, em ordem, tudo o que foi feito neste projeto e o motiv
 | Estabilidade no Chromium | 3 execuções completas com resultados idênticos: 81 aprovados, 6 reprovados (todos defeitos conhecidos) |
 | Integração contínua | GitHub Actions; a primeira execução, no commit `ac8cb89`, passou |
 | Idiomas | Documentação em inglês, português e espanhol |
+| Defeitos reportados aos mantenedores | 4 issues no repositório do site |
+| Relatório ao vivo | [Relatório HTML da última execução do CI](https://fabianooliveirasilva.github.io/QA_UI_Test_Automation_Playground/) |
 
 ## 2. Como o trabalho foi organizado
 
@@ -26,6 +28,7 @@ O trabalho foi dividido por modelo de IA, como o briefing do projeto exigia:
 | 2. Implementação e execução | Claude Sonnet | Configuração do projeto, testes, execuções, investigação, relatórios |
 | 3. Revisão | Claude Opus | Análise de lacunas, robustez, CI |
 | 4. Tradução e este relatório | Claude Opus | Documentação em três idiomas |
+| 5. Publicação | Claude Opus | Relatório ao vivo, defeitos reportados aos mantenedores |
 
 **Por quê:** planejamento e revisão se beneficiam do modelo com raciocínio mais forte; a implementação segue um plano aprovado e pode usar um modelo mais barato. A fase 1 terminou em um ponto de controle: a implementação só começou depois que o plano foi aprovado e o modelo foi trocado.
 
@@ -153,7 +156,14 @@ Todas as execuções foram repetidas depois da última mudança de código, para
 - Os casos de teste e o relatório de execução são gerados nos três idiomas. As traduções dos 87 casos ficam em `utils/i18n/`, e o gerador se recusa a rodar se faltar a tradução de algum caso, então os idiomas não podem divergir.
 - As mensagens de erro do Playwright e os textos das páginas (por exemplo "Invalid username/password") ficam na forma original, porque são evidência.
 
-## 7. Resultados finais
+## 7. Fase 5 — Publicação
+
+| Ação | Motivo |
+|---|---|
+| O CI publica o relatório HTML do Playwright no GitHub Pages a cada push na `main`, inclusive quando a execução falha | Quem avalia pode abrir os resultados, capturas e traces sem instalar nada; uma execução com falha é quando o relatório mais importa |
+| Os defeitos foram reportados no repositório do site no GitHub: [#18](https://github.com/Inflectra/ui-test-automation-playground/issues/18) (BUG-005), [#19](https://github.com/Inflectra/ui-test-automation-playground/issues/19) (BUG-003 + BUG-004), [#20](https://github.com/Inflectra/ui-test-automation-playground/issues/20) (BUG-001), [#21](https://github.com/Inflectra/ui-test-automation-playground/issues/21) (BUG-002) | Reportar fecha o ciclo de QA. Antes, foram buscadas issues existentes: a #10 (2022) tratou do erro de clipboard, com a resposta "use HTTPS"; a issue nova cita a #10 e acrescenta a evidência nova (certificado inválido, geolocalização afetada). BUG-003 e BUG-004 ficaram numa só issue porque compartilham código e correção |
+
+## 8. Resultados finais
 
 | Navegador | Executados | Aprovados | Reprovados | Pulados |
 |---|---|---|---|---|
@@ -163,9 +173,9 @@ Todas as execuções foram repetidas depois da última mudança de código, para
 
 Todas as falhas no Chromium e no Firefox são os defeitos conhecidos. O WebKit acrescenta dois cancelamentos de navegação (ambiente).
 
-## 8. O que não foi feito e limitações
+## 9. O que não foi feito e limitações
 
-- Os defeitos não foram reportados aos mantenedores do site.
+- O repositório do site parece pouco mantido (as outras issues abertas são atualizações automáticas de dependências), então as issues podem ficar sem resposta.
 - Sem testes de segurança, carga, regressão visual ou viewport móvel (fora do escopo).
 - O arrastar e soltar e a recusa de geolocalização são simulados, não feitos pelo sistema operacional.
 - A causa raiz dos cancelamentos de navegação no WebKit não foi encontrada.

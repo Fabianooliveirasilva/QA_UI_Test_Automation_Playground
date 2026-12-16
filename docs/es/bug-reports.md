@@ -8,15 +8,17 @@ Objetivo: http://uitestingplayground.com/ (un sitio público para practicar auto
 
 | ID | Título | Página | Severidad | Prioridad | Estado |
 |---|---|---|---|---|---|
-| BUG-005 | Sin HTTPS válido: los desafíos Geolocation y Clipboard no se pueden completar | /geolocation, /shadowdom | Alta | P1 | Abierto, no comunicado a los mantenedores |
-| BUG-003 | Arrastrar y soltar acepta tipos de archivo no admitidos | /upload | Media | P2 | Abierto, no comunicado a los mantenedores |
-| BUG-004 | Arrastrar y soltar acepta archivos que superan el límite de 15MB | /upload | Media | P2 | Abierto, no comunicado a los mantenedores |
-| BUG-001 | El nombre de usuario se representa como HTML | /sampleapp | Baja | P2 | Abierto, no comunicado a los mantenedores |
-| BUG-002 | Campo con contenteditable sin nombre accesible | /clearinput | Baja | P3 | Abierto, no comunicado a los mantenedores |
+| BUG-005 | Sin HTTPS válido: los desafíos Geolocation y Clipboard no se pueden completar | /geolocation, /shadowdom | Alta | P1 | Abierto, comunicado a los mantenedores en la [#18](https://github.com/Inflectra/ui-test-automation-playground/issues/18) |
+| BUG-003 | Arrastrar y soltar acepta tipos de archivo no admitidos | /upload | Media | P2 | Abierto, comunicado a los mantenedores en la [#19](https://github.com/Inflectra/ui-test-automation-playground/issues/19) |
+| BUG-004 | Arrastrar y soltar acepta archivos que superan el límite de 15MB | /upload | Media | P2 | Abierto, comunicado a los mantenedores en la [#19](https://github.com/Inflectra/ui-test-automation-playground/issues/19) |
+| BUG-001 | El nombre de usuario se representa como HTML | /sampleapp | Baja | P2 | Abierto, comunicado a los mantenedores en la [#20](https://github.com/Inflectra/ui-test-automation-playground/issues/20) |
+| BUG-002 | Campo con contenteditable sin nombre accesible | /clearinput | Baja | P3 | Abierto, comunicado a los mantenedores en la [#21](https://github.com/Inflectra/ui-test-automation-playground/issues/21) |
 
 ---
 
 ## BUG-005 — Sin HTTPS válido: los desafíos Geolocation y Clipboard no se pueden completar
+
+- **Issue en el repositorio del sitio:** [#18](https://github.com/Inflectra/ui-test-automation-playground/issues/18)
 
 - **Páginas afectadas:** Geo Location, Shadow DOM (causa a nivel de despliegue)
 - **Descripción:** El sitio se sirve por HTTP simple. HTTPS presenta un certificado emitido para `*.azurewebsites.net`, no para `uitestingplayground.com`. Los navegadores solo ofrecen la geolocalización y la Clipboard API en contextos seguros.
@@ -31,6 +33,8 @@ Objetivo: http://uitestingplayground.com/ (un sitio público para practicar auto
 
 ## BUG-003 — Arrastrar y soltar acepta tipos de archivo no admitidos
 
+- **Issue en el repositorio del sitio:** [#19](https://github.com/Inflectra/ui-test-automation-playground/issues/19)
+
 - **Página afectada:** File Upload
 - **Descripción:** El área de subida indica "Supported files: .PDF, .DOCX, .PPTX, .TXT, .XLSX". El manejador de "soltar" añade cualquier archivo.
 - **Pasos:** 1. Abrir /upload 2. Arrastrar un archivo `.exe` al área de subida.
@@ -42,6 +46,8 @@ Objetivo: http://uitestingplayground.com/ (un sitio público para practicar auto
 
 ## BUG-004 — Arrastrar y soltar acepta archivos que superan el límite de 15MB
 
+- **Issue en el repositorio del sitio:** [#19](https://github.com/Inflectra/ui-test-automation-playground/issues/19)
+
 - **Página afectada:** File Upload
 - **Descripción:** El área de subida indica "Limit 15MB per file". No se comprueba el tamaño.
 - **Pasos:** 1. Abrir /upload 2. Arrastrar un `.pdf` de 16 MB al área de subida.
@@ -51,6 +57,8 @@ Objetivo: http://uitestingplayground.com/ (un sitio público para practicar auto
 - **Evidencia:** [TC-UPL-005](../evidence/TC-UPL-005.png)
 
 ## BUG-001 — El nombre de usuario se representa como HTML
+
+- **Issue en el repositorio del sitio:** [#20](https://github.com/Inflectra/ui-test-automation-playground/issues/20)
 
 - **Página afectada:** Sample App
 - **Precondiciones:** Sin sesión iniciada.
@@ -62,6 +70,8 @@ Objetivo: http://uitestingplayground.com/ (un sitio público para practicar auto
 - **Corrección sugerida:** usar `textContent`.
 
 ## BUG-002 — Campo con contenteditable sin nombre accesible
+
+- **Issue en el repositorio del sitio:** [#21](https://github.com/Inflectra/ui-test-automation-playground/issues/21)
 
 - **Página afectada:** Clear Input
 - **Descripción:** `<label for="clearContentEditable">` apunta a un `div`, que no es un elemento etiquetable (WCAG 2.1, 4.1.2).

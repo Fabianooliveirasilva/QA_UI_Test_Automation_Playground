@@ -8,15 +8,17 @@ Target: http://uitestingplayground.com/ (a public automation-practice site). Int
 
 | ID | Title | Page | Severity | Priority | Status |
 |---|---|---|---|---|---|
-| BUG-005 | No valid HTTPS: Geolocation and Clipboard challenges cannot be completed | /geolocation, /shadowdom | High | P1 | Open, not reported upstream |
-| BUG-003 | Drag and drop accepts unsupported file types | /upload | Medium | P2 | Open, not reported upstream |
-| BUG-004 | Drag and drop accepts files above the 15MB limit | /upload | Medium | P2 | Open, not reported upstream |
-| BUG-001 | User name is rendered as HTML | /sampleapp | Low | P2 | Open, not reported upstream |
-| BUG-002 | Content-editable field has no accessible name | /clearinput | Low | P3 | Open, not reported upstream |
+| BUG-005 | No valid HTTPS: Geolocation and Clipboard challenges cannot be completed | /geolocation, /shadowdom | High | P1 | Open, reported upstream as [#18](https://github.com/Inflectra/ui-test-automation-playground/issues/18) |
+| BUG-003 | Drag and drop accepts unsupported file types | /upload | Medium | P2 | Open, reported upstream as [#19](https://github.com/Inflectra/ui-test-automation-playground/issues/19) |
+| BUG-004 | Drag and drop accepts files above the 15MB limit | /upload | Medium | P2 | Open, reported upstream as [#19](https://github.com/Inflectra/ui-test-automation-playground/issues/19) |
+| BUG-001 | User name is rendered as HTML | /sampleapp | Low | P2 | Open, reported upstream as [#20](https://github.com/Inflectra/ui-test-automation-playground/issues/20) |
+| BUG-002 | Content-editable field has no accessible name | /clearinput | Low | P3 | Open, reported upstream as [#21](https://github.com/Inflectra/ui-test-automation-playground/issues/21) |
 
 ---
 
 ## BUG-005 — No valid HTTPS: Geolocation and Clipboard challenges cannot be completed
+
+- **Upstream issue:** [#18](https://github.com/Inflectra/ui-test-automation-playground/issues/18)
 
 - **Affected pages:** Geo Location, Shadow DOM (deployment-level cause)
 - **Description:** The site is served over plain HTTP. HTTPS presents a certificate issued for `*.azurewebsites.net`, not `uitestingplayground.com`. Browsers expose geolocation and the Clipboard API only in secure contexts.
@@ -31,6 +33,8 @@ Target: http://uitestingplayground.com/ (a public automation-practice site). Int
 
 ## BUG-003 — Drag and drop accepts unsupported file types
 
+- **Upstream issue:** [#19](https://github.com/Inflectra/ui-test-automation-playground/issues/19)
+
 - **Affected page:** File Upload
 - **Description:** The upload area states "Supported files: .PDF, .DOCX, .PPTX, .TXT, .XLSX". The drop handler adds any file.
 - **Steps:** 1. Open /upload 2. Drag an `.exe` file onto the upload area.
@@ -42,6 +46,8 @@ Target: http://uitestingplayground.com/ (a public automation-practice site). Int
 
 ## BUG-004 — Drag and drop accepts files above the 15MB limit
 
+- **Upstream issue:** [#19](https://github.com/Inflectra/ui-test-automation-playground/issues/19)
+
 - **Affected page:** File Upload
 - **Description:** The upload area states "Limit 15MB per file". No size check is applied.
 - **Steps:** 1. Open /upload 2. Drag a 16 MB `.pdf` onto the upload area.
@@ -51,6 +57,8 @@ Target: http://uitestingplayground.com/ (a public automation-practice site). Int
 - **Evidence:** [TC-UPL-005](evidence/TC-UPL-005.png)
 
 ## BUG-001 — User name is rendered as HTML
+
+- **Upstream issue:** [#20](https://github.com/Inflectra/ui-test-automation-playground/issues/20)
 
 - **Affected page:** Sample App
 - **Preconditions:** Logged out.
@@ -62,6 +70,8 @@ Target: http://uitestingplayground.com/ (a public automation-practice site). Int
 - **Suggested fix:** use `textContent`.
 
 ## BUG-002 — Content-editable field has no accessible name
+
+- **Upstream issue:** [#21](https://github.com/Inflectra/ui-test-automation-playground/issues/21)
 
 - **Affected page:** Clear Input
 - **Description:** `<label for="clearContentEditable">` points to a `div`, which is not a labelable element (WCAG 2.1, 4.1.2).

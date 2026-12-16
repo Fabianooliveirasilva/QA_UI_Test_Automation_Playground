@@ -15,6 +15,8 @@ This report records everything done in this project, in order, and the reason be
 | Chromium stability | 3 full runs, identical results: 81 passed, 6 failed (all known defects) |
 | Continuous integration | GitHub Actions; first run on commit `ac8cb89` passed |
 | Languages | Documentation in English, Portuguese and Spanish |
+| Defects reported upstream | 4 issues on the site's repository |
+| Live report | [HTML report of the latest CI run](https://fabianooliveirasilva.github.io/QA_UI_Test_Automation_Playground/) |
 
 ## 2. How the work was organised
 
@@ -26,6 +28,7 @@ The work was split by AI model, as the project brief required:
 | 2. Implementation and execution | Claude Sonnet | Project setup, tests, runs, investigation, reports |
 | 3. Review | Claude Opus | Gap analysis, hardening, CI |
 | 4. Translation and this report | Claude Opus | Documentation in three languages |
+| 5. Publishing | Claude Opus | Live report, defects reported upstream |
 
 **Why:** planning and review benefit from the strongest reasoning model; implementation follows an approved plan and can run on a cheaper model. Phase 1 ended at a checkpoint: implementation started only after the plan was approved and the model was switched.
 
@@ -153,7 +156,14 @@ All runs were repeated after the last code change so that the reports describe t
 - The test cases and the execution report are generated in all three languages. The translations of the 87 test cases are kept in `utils/i18n/`, and the generator refuses to run if any case is missing a translation, so the languages cannot drift apart.
 - Error messages from Playwright and page texts (for example "Invalid username/password") are kept in their original form, because they are evidence.
 
-## 7. Final results
+## 7. Phase 5 — Publishing
+
+| Action | Reason |
+|---|---|
+| The CI publishes the Playwright HTML report to GitHub Pages on every push to `main`, also when the run fails | Reviewers can open the results, screenshots and traces without installing anything; a failed run is when the report matters most |
+| The defects were reported on the site's GitHub repository: [#18](https://github.com/Inflectra/ui-test-automation-playground/issues/18) (BUG-005), [#19](https://github.com/Inflectra/ui-test-automation-playground/issues/19) (BUG-003 + BUG-004), [#20](https://github.com/Inflectra/ui-test-automation-playground/issues/20) (BUG-001), [#21](https://github.com/Inflectra/ui-test-automation-playground/issues/21) (BUG-002) | Reporting closes the QA loop. Existing issues were searched first: #10 (2022) had covered the clipboard error, with "use HTTPS" as the answer; the new issue links to it and adds the new evidence (invalid certificate, geolocation affected). BUG-003 and BUG-004 share one issue because they share code and fix |
+
+## 8. Final results
 
 | Browser | Executed | Passed | Failed | Skipped |
 |---|---|---|---|---|
@@ -163,9 +173,9 @@ All runs were repeated after the last code change so that the reports describe t
 
 All failures on Chromium and Firefox are the known defects. WebKit adds two navigation cancellations (environment).
 
-## 8. Not done, and limitations
+## 9. Not done, and limitations
 
-- The defects were not reported to the site's maintainers.
+- The site's repository looks rarely maintained (its other open issues are automated dependency updates), so the reported issues may not get an answer.
 - No security, load, visual-regression or mobile-viewport testing (out of scope).
 - Drag and drop and geolocation refusal are simulated, not driven through the operating system.
 - The root cause of the WebKit navigation cancellations was not found.
